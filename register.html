@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户注册 - MongoDB认证系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            position: relative;
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        
+        .back-link:hover {
+            color: var(--secondary);
+        }
+        
+        .back-link i {
+            margin-right: 5px;
+        }
+        
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-header h1 {
+            color: var(--dark);
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .form-header p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+            outline: none;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 40px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .password-strength {
+            margin-top: 5px;
+            height: 5px;
+            border-radius: 5px;
+            background: #eee;
+            overflow: hidden;
+        }
+        
+        .password-strength-bar {
+            height: 100%;
+            width: 0;
+            transition: width 0.3s, background 0.3s;
+        }
+        
+        .terms {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        
+        .terms input {
+            margin-right: 8px;
+            margin-top: 3px;
+        }
+        
+        .terms a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .register-button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .register-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .register-button:active {
+            transform: translateY(0);
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+        
+        .login-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .error-message {
+            color: var(--danger);
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .success-message {
+            background-color: var(--success);
+            color: white;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">
+            <i class="fas fa-arrow-left"></i> 返回登录
+        </a>
+        
+        <div class="form-header">
+            <h1>用户注册</h1>
+            <p>创建您的新账户</p>
+        </div>
+        
+        <div class="success-message" id="successMessage">
+            注册成功！正在跳转...
+        </div>
+        
+        <form id="registerForm">
+            <div class="input-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" placeholder="请输入用户名" required>
+                <div class="error-message" id="usernameError">用户名长度至少3位</div>
+            </div>
+            
+            <div class="input-group">
+                <label for="email">邮箱</label>
+                <input type="email" id="email" placeholder="请输入邮箱地址" required>
+                <div class="error-message" id="emailError">请输入有效的邮箱地址</div>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" placeholder="请输入密码" required>
+                <span class="password-toggle" id="passwordToggle">
+                    <i class="far fa-eye"></i>
+                </span>
+                <div class="password-strength">
+                    <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                </div>
+                <div class="error-message" id="passwordError">密码长度至少6位，包含字母和数字</div>
+            </div>
+            
+            <div class="input-group">
+                <label for="confirmPassword">确认密码</label>
+                <input type="password" id="confirmPassword" placeholder="请再次输入密码" required>
+                <div class="error-message" id="confirmPasswordError">两次输入的密码不一致</div>
+            </div>
+            
+            <div class="terms">
+                <input type="checkbox" id="agreeTerms" required>
+                <label for="agreeTerms">我同意<a href="#">服务条款</a>和<a href="#">隐私政策</a></label>
+            </div>
+            
+            <button type="submit" class="register-button">注册</button>
+        </form>
+        
+        <div class="login-link">
+            已有账户？<a href="index.html">立即登录</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerForm = document.getElementById('registerForm');
+            const usernameInput = document.getElementById('username');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const usernameError = document.getElementById('usernameError');
+            const emailError = document.getElementById('emailError');
+            const passwordError = document.getElementById('passwordError');
+            const confirmPasswordError = document.getElementById('confirmPasswordError');
+            const passwordToggle = document.getElementById('passwordToggle');
+            const passwordStrengthBar = document.getElementById('passwordStrengthBar');
+            const successMessage = document.getElementById('successMessage');
+            
+            // 检查是否已登录
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                window.location.href = 'dashboard.html';
+            }
+            
+            // 密码显示/隐藏切换
+            passwordToggle.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    passwordInput.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
+            
+            // 密码强度检测
+            passwordInput.addEventListener('input', function() {
+                const password = this.value;
+                let strength = 0;
+                
+                if (password.length >= 6) strength += 25;
+                if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength += 25;
+                if (password.match(/\d/)) strength += 25;
+                if (password.match(/[^a-zA-Z\d]/)) strength += 25;
+                
+                passwordStrengthBar.style.width = strength + '%';
+                
+                if (strength < 50) {
+                    passwordStrengthBar.style.background = '#f72585';
+                } else if (strength < 75) {
+                    passwordStrengthBar.style.background = '#f8961e';
+                } else {
+                    passwordStrengthBar.style.background = '#4cc9f0';
+                }
+            });
+            
+            // 注册表单验证
+            registerForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                let isValid = true;
+                
+                // 验证用户名
+                if (usernameInput.value.trim().length < 3) {
+                    usernameError.style.display = 'block';
+                    usernameInput.style.borderColor = 'var(--danger)';
+                    isValid = false;
+                } else {
+                    usernameError.style.display = 'none';
+                    usernameInput.style.borderColor = '#ddd';
+                }
+                
+                // 验证邮箱
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(emailInput.value)) {
+                    emailError.style.display = 'block';
+                    emailInput.style.borderColor = 'var(--danger)';
+                    isValid = false;
+                } else {
+                    emailError.style.display = 'none';
+                    emailInput.style.borderColor = '#ddd';
+                }
+                
+                // 验证密码
+                const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{6,}$/;
+                if (!passwordRegex.test(passwordInput.value)) {
+                    passwordError.style.display = 'block';
+                    passwordInput.style.borderColor = 'var(--danger)';
+                    isValid = false;
+                } else {
+                    passwordError.style.display = 'none';
+                    passwordInput.style.borderColor = '#ddd';
+                }
+                
+                // 验证确认密码
+                if (passwordInput.value !== confirmPasswordInput.value) {
+                    confirmPasswordError.style.display = 'block';
+                    confirmPasswordInput.style.borderColor = 'var(--danger)';
+                    isValid = false;
+                } else {
+                    confirmPasswordError.style.display = 'none';
+                    confirmPasswordInput.style.borderColor = '#ddd';
+                }
+                
+                // 验证条款同意
+                if (!document.getElementById('agreeTerms').checked) {
+                    alert('请同意服务条款和隐私政策');
+                    isValid = false;
+                }
+                
+                // 如果验证通过
+                if (isValid) {
+                    try {
+                        const response = await fetch('/api/register', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                username: usernameInput.value,
+                                email: emailInput.value,
+                                password: passwordInput.value
+                            })
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (response.ok) {
+                            // 注册成功
+                            showMessage('注册成功！正在跳转到登录页面...', 'success');
+                            
+                            setTimeout(function() {
+                                window.location.href = 'index.html';
+                            }, 2000);
+                        } else {
+                            // 注册失败
+                            showMessage(data.message || '注册失败，请稍后重试', 'error');
+                        }
+                    } catch (error) {
+                        console.error('注册错误:', error);
+                        showMessage('网络错误，请稍后重试', 'error');
+                    }
+                }
+            });
+            
+            // 显示消息函数
+            function showMessage(message, type) {
+                successMessage.textContent = message;
+                successMessage.style.display = 'block';
+                
+                if (type === 'success') {
+                    successMessage.style.backgroundColor = 'var(--success)';
+                } else {
+                    successMessage.style.backgroundColor = 'var(--danger)';
+                }
+            }
+            
+            // 实时验证用户名
+            usernameInput.addEventListener('input', function() {
+                if (usernameInput.value.trim().length >= 3) {
+                    usernameError.style.display = 'none';
+                    usernameInput.style.borderColor = '#ddd';
+                }
+            });
+            
+            // 实时验证邮箱
+            emailInput.addEventListener('input', function() {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (emailRegex.test(emailInput.value)) {
+                    emailError.style.display = 'none';
+                    emailInput.style.borderColor = '#ddd';
+                }
+            });
+            
+            // 实时验证密码
+            passwordInput.addEventListener('input', function() {
+                const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{6,}$/;
+                if (passwordRegex.test(passwordInput.value)) {
+                    passwordError.style.display = 'none';
+                    passwordInput.style.borderColor = '#ddd';
+                }
+            });
+            
+            // 实时验证确认密码
+            confirmPasswordInput.addEventListener('input', function() {
+                if (passwordInput.value === confirmPasswordInput.value) {
+                    confirmPasswordError.style.display = 'none';
+                    confirmPasswordInput.style.borderColor = '#ddd';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

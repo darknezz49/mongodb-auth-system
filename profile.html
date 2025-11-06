@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人资料 - MongoDB认证系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info h1 {
+            color: var(--dark);
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .user-info p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .dashboard-btn {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .dashboard-btn:hover {
+            background: var(--secondary);
+        }
+        
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .logout-btn:hover {
+            background: #e01e5a;
+        }
+        
+        .profile-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+        
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+        
+        .avatar-section {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .avatar-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .avatar:hover {
+            transform: scale(1.05);
+        }
+        
+        .avatar-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .avatar-btn {
+            padding: 8px 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .avatar-btn:hover {
+            background: var(--secondary);
+        }
+        
+        .remove-btn {
+            background: var(--danger);
+        }
+        
+        .remove-btn:hover {
+            background: #e01e5a;
+        }
+        
+        .avatar-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .avatar-email {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+        
+        .avatar-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .upload-progress {
+            width: 100%;
+            height: 5px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            resize: vertical;
+        }
+        
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+            outline: none;
+        }
+        
+        .save-button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .save-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .save-button:active {
+            transform: translateY(0);
+        }
+        
+        .success-message {
+            background-color: var(--success);
+            color: white;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .nav-buttons {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .profile-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="user-info">
+                <h1>个人资料</h1>
+                <p>管理您的个人信息和账户设置</p>
+            </div>
+            <div class="nav-buttons">
+                <button class="nav-btn dashboard-btn" onclick="window.location.href='dashboard.html'">
+                    <i class="fas fa-tachometer-alt"></i> 返回仪表板
+                </button>
+                <button class="nav-btn logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> 退出登录
+                </button>
+            </div>
+        </div>
+        
+        <div class="profile-content">
+            <div class="profile-card">
+                <div class="avatar-section">
+                    <div class="avatar-container">
+                        <div class="avatar" id="avatarDisplay">
+                            <i class="fas fa-user" id="avatarIcon"></i>
+                            <img id="avatarImage" style="display: none; width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                        </div>
+                        <div class="upload-progress" id="uploadProgress">
+                            <div class="progress-bar" id="progressBar"></div>
+                        </div>
+                        <div class="avatar-actions">
+                            <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/gif" style="display: none;">
+                            <button type="button" class="avatar-btn" id="changeAvatarBtn">
+                                <i class="fas fa-camera"></i> 更换头像
+                            </button>
+                            <button type="button" class="avatar-btn remove-btn" id="removeAvatarBtn" style="display: none;">
+                                <i class="fas fa-trash"></i> 移除头像
+                            </button>
+                        </div>
+                    </div>
+                    <div class="avatar-name" id="avatarName">用户</div>
+                    <div class="avatar-email" id="avatarEmail">user@example.com</div>
+                </div>
+                
+                <div class="avatar-stats">
+                    <div class="stat">
+                        <div class="stat-value" id="memberDays">1</div>
+                        <div class="stat-label">会员天数</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="profileComplete">75%</div>
+                        <div class="stat-label">资料完整度</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-card">
+                <div class="section-title">
+                    <i class="fas fa-edit"></i> 编辑资料
+                </div>
+                
+                <div class="success-message" id="successMessage">
+                    资料更新成功！
+                </div>
+                
+                <form id="profileForm">
+                    <div class="input-group">
+                        <label for="username">用户名</label>
+                        <input type="text" id="username" readonly>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="email">邮箱地址</label>
+                        <input type="email" id="email" readonly>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="firstName">名字</label>
+                        <input type="text" id="firstName" placeholder="请输入您的名字">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="lastName">姓氏</label>
+                        <input type="text" id="lastName" placeholder="请输入您的姓氏">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="bio">个人简介</label>
+                        <textarea id="bio" rows="4" placeholder="介绍一下您自己..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="save-button">保存更改</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const avatarName = document.getElementById('avatarName');
+            const avatarEmail = document.getElementById('avatarEmail');
+            const usernameInput = document.getElementById('username');
+            const emailInput = document.getElementById('email');
+            const firstNameInput = document.getElementById('firstName');
+            const lastNameInput = document.getElementById('lastName');
+            const bioInput = document.getElementById('bio');
+            const profileForm = document.getElementById('profileForm');
+            const successMessage = document.getElementById('successMessage');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const memberDays = document.getElementById('memberDays');
+            const profileComplete = document.getElementById('profileComplete');
+            
+            // 头像相关元素
+            const avatarDisplay = document.getElementById('avatarDisplay');
+            const avatarIcon = document.getElementById('avatarIcon');
+            const avatarImage = document.getElementById('avatarImage');
+            const avatarInput = document.getElementById('avatarInput');
+            const changeAvatarBtn = document.getElementById('changeAvatarBtn');
+            const removeAvatarBtn = document.getElementById('removeAvatarBtn');
+            const uploadProgress = document.getElementById('uploadProgress');
+            const progressBar = document.getElementById('progressBar');
+            
+            // 检查登录状态
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            const user = JSON.parse(currentUser);
+            
+            // 更新用户信息
+            avatarName.textContent = user.username;
+            avatarEmail.textContent = user.email;
+            usernameInput.value = user.username;
+            emailInput.value = user.email;
+            
+            // 如果有个人资料信息，填充表单
+            if (user.profile) {
+                firstNameInput.value = user.profile.firstName || '';
+                lastNameInput.value = user.profile.lastName || '';
+                bioInput.value = user.profile.bio || '';
+            }
+            
+            // 更新头像显示
+            function updateAvatarDisplay(avatarUrl) {
+                if (avatarUrl) {
+                    avatarImage.src = avatarUrl;
+                    avatarImage.style.display = 'block';
+                    avatarIcon.style.display = 'none';
+                    removeAvatarBtn.style.display = 'block';
+                } else {
+                    avatarImage.style.display = 'none';
+                    avatarIcon.style.display = 'block';
+                    removeAvatarBtn.style.display = 'none';
+                }
+            }
+            
+            // 初始化头像显示
+            if (user.profile && user.profile.avatar) {
+                updateAvatarDisplay(user.profile.avatar);
+            } else {
+                updateAvatarDisplay(null);
+            }
+            
+            // 计算会员天数
+            if (user.createdAt) {
+                const registerDate = new Date(user.createdAt);
+                const today = new Date();
+                const diffTime = Math.abs(today - registerDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                memberDays.textContent = diffDays;
+            }
+            
+            // 计算资料完整度
+            function calculateProfileComplete() {
+                let complete = 25; // 基础分数（用户名和邮箱）
+                
+                if (firstNameInput.value) complete += 25;
+                if (lastNameInput.value) complete += 25;
+                if (bioInput.value) complete += 25;
+                if (user.profile && user.profile.avatar) complete += 25;
+                
+                // 确保不超过100%
+                complete = Math.min(complete, 100);
+                profileComplete.textContent = `${complete}%`;
+            }
+            
+            calculateProfileComplete();
+            
+            // 退出登录
+            logoutBtn.addEventListener('click', function() {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            });
+            
+            // 保存个人资料
+            profileForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                try {
+                    const response = await fetch(`/api/user/${user.id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            firstName: firstNameInput.value,
+                            lastName: lastNameInput.value,
+                            bio: bioInput.value
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        // 更新本地存储的用户信息
+                        user.profile = data.user.profile;
+                        localStorage.setItem('currentUser', JSON.stringify(user));
+                        
+                        showMessage('个人资料更新成功！', 'success');
+                        calculateProfileComplete();
+                    } else {
+                        showMessage(data.message || '更新失败，请稍后重试', 'error');
+                    }
+                } catch (error) {
+                    console.error('更新错误:', error);
+                    showMessage('网络错误，请稍后重试', 'error');
+                }
+            });
+            
+            // 头像上传功能
+            changeAvatarBtn.addEventListener('click', function() {
+                avatarInput.click();
+            });
+            
+            avatarInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                // 验证文件类型
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                if (!allowedTypes.includes(file.type)) {
+                    showMessage('只支持JPEG、PNG和GIF格式的图片', 'error');
+                    return;
+                }
+                
+                // 验证文件大小（最大2MB）
+                if (file.size > 2 * 1024 * 1024) {
+                    showMessage('图片大小不能超过2MB', 'error');
+                    return;
+                }
+                
+                // 显示上传进度
+                uploadProgress.style.display = 'block';
+                progressBar.style.width = '0%';
+                
+                // 读取文件并上传
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageData = e.target.result;
+                    
+                    // 模拟上传进度
+                    let progress = 0;
+                    const progressInterval = setInterval(() => {
+                        progress += 5;
+                        progressBar.style.width = `${progress}%`;
+                        if (progress >= 90) clearInterval(progressInterval);
+                    }, 50);
+                    
+                    // 上传头像
+                    fetch('/api/upload-avatar', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            userId: user.id,
+                            imageData: imageData
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        clearInterval(progressInterval);
+                        progressBar.style.width = '100%';
+                        
+                        if (data.avatarUrl) {
+                            // 更新本地存储的用户信息
+                            user.profile = user.profile || {};
+                            user.profile.avatar = data.avatarUrl;
+                            localStorage.setItem('currentUser', JSON.stringify(user));
+                            
+                            // 更新头像显示
+                            updateAvatarDisplay(data.avatarUrl);
+                            
+                            setTimeout(() => {
+                                uploadProgress.style.display = 'none';
+                                showMessage('头像上传成功！', 'success');
+                                calculateProfileComplete();
+                            }, 500);
+                        } else {
+                            uploadProgress.style.display = 'none';
+                            showMessage(data.message || '上传失败，请稍后重试', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('上传错误:', error);
+                        uploadProgress.style.display = 'none';
+                        showMessage('网络错误，请稍后重试', 'error');
+                    });
+                };
+                
+                reader.readAsDataURL(file);
+            });
+            
+            // 移除头像按钮点击事件
+            removeAvatarBtn.addEventListener('click', function() {
+                if (confirm('确定要移除头像吗？')) {
+                    // 更新用户信息，移除头像
+                    user.profile = user.profile || {};
+                    delete user.profile.avatar;
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    
+                    // 更新头像显示
+                    updateAvatarDisplay(null);
+                    
+                    showMessage('头像已移除', 'success');
+                    calculateProfileComplete();
+                    
+                    // 在实际应用中，您可能还想从服务器删除头像文件
+                    // 这里我们只在前端移除显示
+                }
+            });
+            
+            // 显示消息函数
+            function showMessage(message, type) {
+                successMessage.textContent = message;
+                successMessage.style.display = 'block';
+                
+                if (type === 'success') {
+                    successMessage.style.backgroundColor = 'var(--success)';
+                } else {
+                    successMessage.style.backgroundColor = 'var(--danger)';
+                }
+                
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                }, 3000);
+            }
+            
+            // 实时计算资料完整度
+            firstNameInput.addEventListener('input', calculateProfileComplete);
+            lastNameInput.addEventListener('input', calculateProfileComplete);
+            bioInput.addEventListener('input', calculateProfileComplete);
+        });
+    </script>
+</body>
+</html>

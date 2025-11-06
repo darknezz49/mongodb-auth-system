@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户仪表板 - MongoDB认证系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .dashboard-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            border: 2px solid white;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .user-details h1 {
+            color: var(--dark);
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .user-details p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .profile-btn {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .profile-btn:hover {
+            background: var(--secondary);
+        }
+        
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .logout-btn:hover {
+            background: #e01e5a;
+        }
+        
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            transition: transform 0.3s;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 20px;
+        }
+        
+        .user-card .card-icon {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+        
+        .stats-card .card-icon {
+            background: rgba(76, 201, 240, 0.1);
+            color: var(--success);
+        }
+        
+        .security-card .card-icon {
+            background: rgba(248, 150, 30, 0.1);
+            color: var(--warning);
+        }
+        
+        .database-card .card-icon {
+            background: rgba(247, 37, 133, 0.1);
+            color: var(--danger);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .card-description {
+            font-size: 14px;
+            color: var(--gray);
+        }
+        
+        .card-content {
+            margin-top: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .info-value {
+            color: var(--dark);
+            font-weight: 500;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--gray);
+            text-transform: uppercase;
+        }
+        
+        .recent-activity {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .activity-list {
+            list-style: none;
+        }
+        
+        .activity-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-text {
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .activity-time {
+            color: var(--gray);
+            font-size: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .nav-buttons {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .dashboard-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="user-info">
+                <div class="dashboard-avatar" id="dashboardAvatar">
+                    <i class="fas fa-user" id="dashboardAvatarIcon"></i>
+                    <img id="dashboardAvatarImage" style="display: none; width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                </div>
+                <div class="user-details">
+                    <h1 id="welcomeUser">欢迎，用户！</h1>
+                    <p id="userEmail">user@example.com</p>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="nav-btn profile-btn" onclick="window.location.href='profile.html'">
+                    <i class="fas fa-user"></i> 个人资料
+                </button>
+                <button class="nav-btn game-btn" onclick="window.location.href='game.html'" style="background: var(--success);">
+                    <i class="fas fa-gamepad"></i> 开始游戏
+                </button>
+                <button class="nav-btn" onclick="window.location.href='chat.html'" style="background: var(--warning);">
+                    <i class="fas fa-comments"></i> 聊天室
+                </button>
+                <button class="nav-btn logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> 退出登录
+                </button>
+            </div>
+        </div>
+        
+        <div class="dashboard-content">
+            <div class="dashboard-card user-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div>
+                        <div class="card-title">账户信息</div>
+                        <div class="card-description">您的基本账户详情</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="info-item">
+                        <span class="info-label">用户名</span>
+                        <span class="info-value" id="infoUsername">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">邮箱</span>
+                        <span class="info-value" id="infoEmail">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">注册时间</span>
+                        <span class="info-value" id="infoRegisterDate">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">账户状态</span>
+                        <span class="info-value" style="color: var(--success);">正常</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-card stats-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div>
+                        <div class="card-title">数据统计</div>
+                        <div class="card-description">系统使用情况</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="loginCount">1</div>
+                            <div class="stat-label">登录次数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="profileComplete">75%</div>
+                            <div class="stat-label">资料完整度</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">安全事件</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">1</div>
+                            <div class="stat-label">关联设备</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-card security-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div>
+                        <div class="card-title">安全状态</div>
+                        <div class="card-description">您的账户安全信息</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="info-item">
+                        <span class="info-label">密码强度</span>
+                        <span class="info-value" style="color: var(--success);">强</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">双重验证</span>
+                        <span class="info-value" style="color: var(--danger);">未开启</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">最近登录</span>
+                        <span class="info-value" id="lastLogin">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">登录设备</span>
+                        <span class="info-value">当前设备</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-card database-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div>
+                        <div class="card-title">数据库信息</div>
+                        <div class="card-description">MongoDB数据存储</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="info-item">
+                        <span class="info-label">数据库</span>
+                        <span class="info-value">MongoDB</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">连接状态</span>
+                        <span class="info-value" style="color: var(--success);">已连接</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">数据加密</span>
+                        <span class="info-value" style="color: var(--success);">已启用</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">最后备份</span>
+                        <span class="info-value" id="lastBackup">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="recent-activity">
+            <div class="section-title">
+                <i class="fas fa-history"></i> 最近活动
+            </div>
+            <ul class="activity-list">
+                <li class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-text">您刚刚成功登录系统</div>
+                        <div class="activity-time" id="currentLoginTime">-</div>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-text">账户创建成功</div>
+                        <div class="activity-time" id="registerTime">-</div>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-text">欢迎使用我们的服务</div>
+                        <div class="activity-time">系统消息</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const welcomeUser = document.getElementById('welcomeUser');
+            const userEmail = document.getElementById('userEmail');
+            const infoUsername = document.getElementById('infoUsername');
+            const infoEmail = document.getElementById('infoEmail');
+            const infoRegisterDate = document.getElementById('infoRegisterDate');
+            const lastLogin = document.getElementById('lastLogin');
+            const lastBackup = document.getElementById('lastBackup');
+            const currentLoginTime = document.getElementById('currentLoginTime');
+            const registerTime = document.getElementById('registerTime');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const loginCount = document.getElementById('loginCount');
+            const profileComplete = document.getElementById('profileComplete');
+            
+            // 仪表板头像元素
+            const dashboardAvatar = document.getElementById('dashboardAvatar');
+            const dashboardAvatarIcon = document.getElementById('dashboardAvatarIcon');
+            const dashboardAvatarImage = document.getElementById('dashboardAvatarImage');
+            
+            // 检查登录状态
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            const user = JSON.parse(currentUser);
+            
+            // 更新用户信息
+            welcomeUser.textContent = `欢迎，${user.username}！`;
+            userEmail.textContent = user.email;
+            infoUsername.textContent = user.username;
+            infoEmail.textContent = user.email;
+            
+            // 更新仪表板头像显示
+            function updateDashboardAvatar(avatarUrl) {
+                if (avatarUrl) {
+                    dashboardAvatarImage.src = avatarUrl;
+                    dashboardAvatarImage.style.display = 'block';
+                    dashboardAvatarIcon.style.display = 'none';
+                } else {
+                    dashboardAvatarImage.style.display = 'none';
+                    dashboardAvatarIcon.style.display = 'block';
+                }
+            }
+            
+            // 初始化仪表板头像
+            if (user.profile && user.profile.avatar) {
+                updateDashboardAvatar(user.profile.avatar);
+            } else {
+                updateDashboardAvatar(null);
+            }
+            
+            // 设置时间信息
+            const now = new Date();
+            currentLoginTime.textContent = now.toLocaleString();
+            lastLogin.textContent = now.toLocaleString();
+            lastBackup.textContent = now.toLocaleDateString();
+            
+            // 如果有注册时间，显示注册时间
+            if (user.createdAt) {
+                const registerDate = new Date(user.createdAt);
+                infoRegisterDate.textContent = registerDate.toLocaleDateString();
+                registerTime.textContent = registerDate.toLocaleDateString();
+            } else {
+                infoRegisterDate.textContent = '未知';
+                registerTime.textContent = '未知';
+            }
+            
+            // 计算资料完整度
+            function calculateProfileComplete() {
+                let complete = 25; // 基础分数（用户名和邮箱）
+                
+                if (user.profile) {
+                    if (user.profile.firstName) complete += 25;
+                    if (user.profile.lastName) complete += 25;
+                    if (user.profile.bio) complete += 25;
+                }
+                if (user.profile && user.profile.avatar) complete += 25;
+                
+                // 确保不超过100%
+                complete = Math.min(complete, 100);
+                profileComplete.textContent = `${complete}%`;
+            }
+            
+            calculateProfileComplete();
+            
+            // 退出登录
+            logoutBtn.addEventListener('click', function() {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            });
+            
+            // 更新登录次数
+            let loginCountValue = localStorage.getItem('loginCount') || 0;
+            loginCountValue = parseInt(loginCountValue) + 1;
+            localStorage.setItem('loginCount', loginCountValue);
+            loginCount.textContent = loginCountValue;
+        });
+    </script>
+</body>
+</html>
